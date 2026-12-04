@@ -1,0 +1,28 @@
+# Azure Managed Identity（マネージド ID）
+## 1. 概要
+
+> アプリケーションは、マネージド ID を使用して、資格情報を管理することなく Microsoft Entra トークンを取得できます。
+
+出典：[Azure リソースのマネージド ID とは](https://learn.microsoft.com/ja-jp/entra/identity/managed-identities-azure-resources/overview)
+
+**解説：** Managed Identityは、Azure上のアプリケーションがパスワードやクライアントシークレットを自分で管理せずに、Microsoft Entra IDによる認証を利用するための仕組み。
+
+## 2. 2種類のManaged Identity
+
+| 種類 | 特徴 |
+|---|---|
+| システム割り当て | Azureリソースに紐づく。元のリソースを削除するとIDも削除される。 |
+| ユーザー割り当て | 独立したAzureリソースとして作成する。複数のAzureリソースで共有できる。 |
+
+
+> マネージド ID には、次の 2 種類があります。
+
+出典：[Azure リソースのマネージド ID とは ― マネージド ID の種類](https://learn.microsoft.com/ja-jp/entra/identity/managed-identities-azure-resources/overview#マネージド-id-の種類)
+
+## 3. 認証とアクセス権限
+
+> RBAC ロールの割り当てを使用してアクセス許可を付与できます。
+
+出典：[Azure リソースのマネージド ID とは](https://learn.microsoft.com/ja-jp/entra/identity/managed-identities-azure-resources/overview)
+
+**解説：** Managed Identityはアクセス元のIDとして認証に使う。一方、アクセス先で何をできるかはRBACなどの権限設定で決める。IDを有効化しただけでは、Key Vaultのシークレット取得が許可されるわけではない。

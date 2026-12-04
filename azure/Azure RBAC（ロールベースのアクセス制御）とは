@@ -1,0 +1,75 @@
+# Azure RBAC（ロールベースのアクセス制御）技術メモ
+
+## 1. 概要
+
+> Azure RBAC は Azure Resource Manager 上に構築された承認システムであり、Azure リソースに対するアクセスをきめ細かく管理できます。
+
+出典：[Azure ロールベースのアクセス制御 (Azure RBAC) とは](https://learn.microsoft.com/ja-jp/azure/role-based-access-control/overview)
+
+**解説：** Azure RBACは「誰が・何を・どの範囲で操作できるか」をロールで管理する**認可**の仕組み。認証（アクセスする人やアプリの身元確認）とは役割が異なる。
+
+## 2. ロール割り当ての仕組み
+
+> ロールの割り当ては、セキュリティ プリンシパル、ロールの定義、スコープの 3 つの要素で構成されています。
+
+出典：[Azure RBAC のしくみ](https://learn.microsoft.com/ja-jp/azure/role-based-access-control/overview#how-azure-rbac-works)
+
+| 要素 | 意味 | 例 |
+|---|---|---|
+| セキュリティプリンシパル | 権限を与える対象 | ユーザー、グループ、Managed Identity |
+| ロール定義 | 許可する操作 | Key Vault Secrets User |
+| スコープ | 権限が及ぶ範囲 | 特定のKey Vault |
+
+スコープは **管理グループ → サブスクリプション → リソースグループ → リソース** の階層で指定できる。必要最小限のスコープを選ぶことが重要。
+
+出典：[Azure RBAC のスコープ](https://learn.microsoft.com/ja-jp/azure/role-based-access-control/overview#scope)
+
+## 3. Key VaultでのRBAC
+
+
+> key vaultへのアクセスは、コントロール プレーン と データ プレーン の 2 つのインターフェースによって制御されます。
+
+出典：[Key Vault アクセス モデルの概要](https://learn.microsoft.com/ja-jp/azure/key-vault/general/rbac-guide#key-vault-access-model-overview)
+
+| 区分 | 代表的な操作 |
+|---|---|
+| コントロールプレーン | Key Vault自体の作成・設定変更 |
+| データプレーン | 保存されたシークレットの取得・変更 |
+
+**解説：** AzureのOwnerロールを持っていても、RBAC方式のKey Vaultではシークレット値の読み取り権限が自動付与されるわけではない。データプレーン用の適切なロールが必要。
+
+今回のように**シークレット値を読み取るだけ**なら、`Key Vault Secrets User` を割り当てる。
+
+出典：[Key Vaultの組み込みロール](https://learn.microsoft.com/ja-jp/azure/key-vault/general/rbac-guide#azure-built-in-roles-for-key-vault-data-plane-operations)
+
+## 4. Logic Appsでの使用例
+
+```text
+Logic Apps（Managed Identity）
+    │ ① IDを使ってKey Vaultにアクセス
+    ▼
+Azure Key Vault
+    │ ② RBACで権限を判定
+    │    ロール：Key Vault Secrets User
+    ▼
+シークレット（APIキー）を取得
+```
+
+**設定の要点**
+
+1. Logic Appsでシステム割り当てManaged Identityを有効にする。
+2. Key Vaultの「アクセス制御（IAM）」で、そのManaged Identityに `Key Vault Secrets User` を割り当てる。
+3. Logic Appsの「シークレットの取得」アクションでManaged Identity認証を使用する。
+
+※ Key VaultがAzure RBACアクセス許可モデルを使用していることが前提。ネットワーク制限などは別途確認する。
+
+## 5. まとめ
+
+- **Managed Identity：認証** — 誰がアクセスするか。
+- **Azure RBAC：認可** — 何を、どの範囲で操作できるか。
+- 権限は**必要最小限のロールとスコープ**で割り当てる。
+
+## 参考文献
+
+1. [Microsoft Learn：Azure ロールベースのアクセス制御 (Azure RBAC) とは](https://learn.microsoft.com/ja-jp/azure/role-based-access-control/overview)
+2. [Microsoft Learn：Azure RBACを使用したKey Vaultへのアクセス制御](https://learn.microsoft.com/ja-jp/azure/key-vault/general/rbac-guide)

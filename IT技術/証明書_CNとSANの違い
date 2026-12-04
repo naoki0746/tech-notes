@@ -1,0 +1,56 @@
+# 証明書のCNとSANの違い
+
+## CN（Common Name）とは
+
+証明書のSubject（主体者情報）に記載される名前。
+TLSサーバー証明書では、`www.example.com`などを指定する。
+
+例：`https://www.example.com/path`の場合、
+CNに指定するのは`www.example.com`。
+`https://`やパスは含めない。
+
+## SAN（Subject Alternative Name）とは
+
+証明書が対象とするDNS名などを登録する拡張領域。
+複数の名前を登録でき、CNと同じ名前も含まれる。
+
+| 項目 | CN | SAN |
+|---|---|---|
+| 記載場所 | Subject内 | 証明書の拡張領域 |
+| 記載例 | `www.example.com` | `www.example.com`、`example.com` |
+| 現在のTLSでの接続先名の検証 | 使用しない | 使用する |
+
+### 公式仕様の引用（日本語訳・抜粋）
+
+> Common Name RDNをサービスの識別に使用してはならない（MUST NOT）。
+
+出典：[RFC 9525 §2](https://www.rfc-editor.org/rfc/rfc9525.html#section-2)（筆者訳）
+
+**解説：** CNという項目が廃止されたわけではない。
+現在のTLSでは、接続先名の確認にSANを使う。
+
+## AWS ACMでの扱い
+
+ACMでもCNは使われている。
+申請時の`DomainName`は、AWS公式でCommon Nameとして説明されている。
+SANには、CNのドメイン名と追加のドメイン名が含まれる。
+
+### AWS公式の引用（日本語訳）
+
+> ACMは最初にSANを確認し、SANが見つかった場合はコモンネーム（CN）を無視します。
+
+出典：[AWS — RequestCertificate](https://docs.aws.amazon.com/acm/latest/APIReference/API_RequestCertificate.html)（筆者訳）
+
+**解説：** 「CNが証明書に記載されていること」と
+「接続先名の検証にCNを使うこと」は別。
+証明書の対象ドメインを調べるときはSANを確認する。
+
+## 参考資料
+
+- [SSLストア：Common Nameについて](https://www.ssl-store.jp/common-name)
+  - 説明の参考。現在の検証仕様は上記RFCで補足。
+- [AWS — CertificateDetail](https://docs.aws.amazon.com/acm/latest/APIReference/API_CertificateDetail.html#ACM-Type-CertificateDetail-SubjectAlternativeNames)
+  - SANにCNのドメイン名と追加のドメイン名が含まれることを説明。
+
+※引用ブロックは公式英文の日本語訳。その他は解説。
+対象はTLSサーバー証明書。

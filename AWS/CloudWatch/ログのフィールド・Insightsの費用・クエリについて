@@ -1,0 +1,57 @@
+# CloudWatch Logs 主要フィールドとInsightsクエリ構文一覧
+
+## 代表的なログフィールド
+
+| フィールド | 意味 |
+|---|---|
+| `@timestamp` | イベント日時 |
+| `@logStream` | ログストリーム名 |
+| `@message` | ログ本文 |
+
+https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html
+
+### CloudWatch Logs Insights 代表的なコマンド一覧
+
+| コマンド | 意味・役割 |
+|---|---|
+| `fields` | 結果に表示する項目（列）を指定する |
+| `filter` | 条件を指定してログを絞り込む |
+| `sort` | 指定した項目で並び替える（昇順：`asc` / 降順：`desc`） |
+| `limit` | 表示する最大件数を制限する |
+| `stats` | 件数（`count`）や平均（`avg`）などの集計・グループ化を行う |
+| `estimate` | クエリを実行せずにスキャンする推定データ量（バイト数）を返す |
+
+### よく使うキーワード・関数
+
+| キーワード・関数 | 意味・用途 |
+|---|---|
+| `asc` / `desc` | `sort` と組み合わせて昇順（`asc`）・降順（`desc`）を指定する |
+| `like /文字列/` | 正規表現での部分一致検索（`not like` で除外） |
+| `count(*)` | ログの件数をカウント（`stats` 内で使用） |
+| `bin(5m)` | 時間を指定間隔（5分など）で区切って集計（`stats` 内で使用） |
+
+クエリ及び関数一覧
+https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html
+
+#### コマンドとキーワード・関数の違い
+
+* **コマンド**：クエリの先頭やパイプ（`\|`）の直後に置き、「絞り込む（`filter`）」「並び替える（`sort`）」といった**処理の骨格を作るメインの命令**です。
+* **キーワード・関数**：単独では使えず、`filter` や `stats` などの**コマンドの後ろに組み込んで使う補助パーツ**です。具体的な条件や計算方法を指定する役割を持ちます。
+
+## 費用について
+
+スキャンデータ量によって費用が変動する。
+https://aws.amazon.com/jp/cloudwatch/pricing/
+
+以下の様にestimateでクエリ料金をかけずにおおよその費用が算出可能
+
+>estimate コマンドを使用して、クエリを実行せずに、選択したロググループと時間範囲でクエリがスキャンする推定バイト数を返します。このコマンドによって返される推定バイト数を使用して、クエリを実行する前にロググループの選択、時間範囲、フィルターを絞り込むことができます。estimate コマンドでは、CloudWatch Logs Insights クエリ料金は発生しません。
+
+> estimateが返す値はおおよその値であり、クエリの実行時にスキャンされる実際のデータ量とは異なる場合があります。
+
+https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-Estimate.html
+
+`estimate` は必ず末尾。成功したら `estimate` を外して実検索する。見積もりと実測スキャン量は異なり得る。実行前に対象ロググループと期間を確認する。
+
+## 権限について
+ReadOnlyAccessの権限範囲内にある為、admin権限等にならず確認可能

@@ -1,0 +1,39 @@
+# Azure Linux AgentとWireServerについて
+
+## 概要
+Azure Linux Agent（`waagent`）はLinux VM内で動作するソフトウェア、WireServerはVMからAzure側の機能へ通信するためのエンドポイント（`168.63.129.16`）。両者は別のもので、Agentの稼働とWireServerへの通信状態は分けて確認する。
+
+## Azure Linux Agentとは
+Azure Linux VM Agent（`waagent`）は、Linux VMのゲストOS内で動作するソフトウェア。
+
+> 公式記載（Microsoft Learn）: 「Linux と FreeBSD のプロビジョニングと、Azure ファブリック コントローラーとの仮想マシン (VM) の対話を管理します。」
+
+公式資料では、Agentの役割としてVMのプロビジョニングやVM拡張機能の実行などが説明されている。ここでいうAgentは、Azure側のサービスではなく、VM内のプロセス／パッケージを指す。
+
+出典: [Azure Linux VM エージェントの概要](https://learn.microsoft.com/ja-jp/azure/virtual-machines/extensions/agent-linux)
+
+## WireServerとは
+WireServerは、Azure VMからAzureプラットフォーム側の機能と通信するために使われるエンドポイント。VM関連の公式資料では `168.63.129.16` として説明されている。
+
+> 公式記載（Microsoft Learn）: 「WireServer (168.63.129.16) を使用して、ポート 80/tcp と 32526/tcp を介した送信通信が必要です。」
+
+`168.63.129.16` はAzureが所有する特別な仮想パブリックIPアドレスで、VM AgentとAzureプラットフォーム間の通信のほか、DNSやロードバランサーの正常性プローブなどにも関係する。したがって、WireServerはAgentそのものではなく、Agentが通信する相手側のエンドポイントとして区別する。
+
+出典: [Azure IP アドレス 168.63.129.16 の概要](https://learn.microsoft.com/ja-jp/azure/virtual-network/what-is-ip-address-168-63-129-16)
+
+## 3つの用語の関係
+- **Azure Linux Agent**: Linux VM内で動き、プロビジョニングや拡張機能などを担当する。
+- **WireServer**: VMとAzure側の機能との通信に使われるエンドポイントの一つ。
+- **Azureプラットフォーム**: WireServerの公式資料では「Azure プラットフォーム リソース」と記載される。資料はこの語の全体を一つの定義として説明しているわけではないため、ここではVMを支えるAzure側の機能・リソースを指す文脈として扱う。
+
+## 168.63.129.16とは
+
+Azureプラットフォーム機能との通信に使う特別な仮想IPアドレス。Azure Linux Agentの状態報告などに関係する。
+
+> 公式記載（Microsoft Learn、短い抜粋）: 「Azure Linux エージェントをトラブルシューティングするためのイベントは、/var/log/waagent.log ファイルに記録されます。」
+
+
+## 公式資料
+- [Azure Linux VM エージェントの概要](https://learn.microsoft.com/ja-jp/azure/virtual-machines/extensions/agent-linux)
+- [Azure Linux Agentのトラブルシューティング](https://learn.microsoft.com/ja-jp/troubleshoot/azure/virtual-machines/linux/linux-azure-guest-agent)
+- [Azure IPアドレス168.63.129.16の概要](https://learn.microsoft.com/ja-jp/azure/virtual-network/what-is-ip-address-168-63-129-16)

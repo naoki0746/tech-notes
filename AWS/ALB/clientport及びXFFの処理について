@@ -1,0 +1,23 @@
+# ALBアクセスログの `client:port` 及びXFFの処理について
+
+## client:port
+
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html
+
+> リクエスト元のクライアントのIPアドレスとポート番号。ロードバランサーの前にプロキシサーバーがある場合、このフィールドにはそのプロキシサーバーのIPアドレスが含まれます。
+
+## XFFの処理
+
+https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/application/x-forwarded-headers.html
+
+> X-Forwarded-For リクエストヘッダーは、HTTP または HTTPS ロードバランサーを使用する場合に、クライアントの IP アドレスを識別するのに役立ちます。ロードバランサーはクライアント/サーバー間のトラフィックをインターセプトするので、サーバーアクセスログにはロードバランサーの IP アドレスのみが含まれます。クライアントの IP アドレスを確認するには、routing.http.xff_header_processing.mode 属性を使用します。この属性を使用すると、Application Load Balancer がターゲットにリクエストを送信する前に、HTTP リクエストの X-Forwarded-For ヘッダーを変更、保持、削除できます。この属性に指定できる値は、append、preserve、および remove です。この属性のデフォルト値は append です。
+
+下記はそれぞれの属性を指定した際の動き
+
+| リクエストの説明 | リクエスト例 | append | preserve | remove |
+| --- | --- | --- | --- | --- |
+| XFFヘッダーなし | `GET /index.html HTTP/1.1`<br>`Host: example.com` | `X-Forwarded-For: 127.0.0.1` | なし | なし |
+| XFFにIPアドレスが1つ | `GET /index.html HTTP/1.1`<br>`Host: example.com`<br>`X-Forwarded-For: 127.0.0.4` | `X-Forwarded-For: 127.0.0.4, 127.0.0.1` | `X-Forwarded-For: 127.0.0.4` | なし |
+| XFFにIPアドレスが複数 | `GET /index.html HTTP/1.1`<br>`Host: example.com`<br>`X-Forwarded-For: 127.0.0.4, 127.0.0.8` | `X-Forwarded-For: 127.0.0.4, 127.0.0.8, 127.0.0.1` | `X-Forwarded-For: 127.0.0.4, 127.0.0.8` | なし |
+
+※ ALBへの接続元IPを `127.0.0.1` とした例です。「なし」はXFFヘッダー自体が存在しないことを示します。
